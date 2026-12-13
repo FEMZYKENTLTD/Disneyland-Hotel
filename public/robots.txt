@@ -1,0 +1,9 @@
+# Disneyland Hotel — Independent Guest Guide
+# A static, front-end-only reference site by KERIFEM DIGITAL VENTURES.
+
+User-agent: *
+Allow: /
+Disallow: /404
+
+# Sitemap location
+Sitemap: https://disneyland-hotel.kerifem.dev/sitemap.xml

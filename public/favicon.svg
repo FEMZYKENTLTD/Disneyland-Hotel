@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Disneyland Hotel guest guide">
+  <rect width="64" height="64" rx="14" fill="#071a2b"/>
+  <!-- The castle gate, reduced to an arch and three strokes. -->
+  <path d="M18 48V30a14 14 0 0 1 28 0v18" fill="none" stroke="#c68b4b" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M32 48V37" stroke="#fbf8f3" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M24 48V42" stroke="#fbf8f3" stroke-width="2.6" stroke-linecap="round" opacity=".68"/>
+  <path d="M40 48V42" stroke="#fbf8f3" stroke-width="2.6" stroke-linecap="round" opacity=".68"/>
+  <circle cx="32" cy="21" r="2.6" fill="#d9a870"/>
+</svg>
