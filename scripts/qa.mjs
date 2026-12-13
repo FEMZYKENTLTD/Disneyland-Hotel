@@ -84,10 +84,13 @@ for (const vp of vps) {
     const metrics = await page.evaluate(() => {
       const de = document.documentElement;
       const overflow = de.scrollWidth - de.clientWidth;
-      const badAlt = [...document.querySelectorAll('img')].filter((i) => !i.alt).length;
+      // An image is only a defect when the alt attribute is absent entirely.
+      // alt="" on an aria-hidden blur placeholder is intentional and correct.
+      const imgsAll = [...document.querySelectorAll('img')];
+      const badAlt = imgsAll.filter((i) => i.getAttribute('alt') === null).length;
+      const decorative = imgsAll.filter((i) => i.getAttribute('alt') === '').length;
       const h1s = [...document.querySelectorAll('h1')].map((h) => h.textContent?.trim());
-      const imgs = [...document.querySelectorAll('img')];
-      const brokenImgs = imgs.filter((i) => i.complete && i.naturalWidth === 0).length;
+      const brokenImgs = imgsAll.filter((i) => i.complete && i.naturalWidth === 0).length;
       const links = [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href'));
       const h2 = [...document.querySelectorAll('h2')].length;
       const bodyText = document.body.innerText;
@@ -96,7 +99,8 @@ for (const vp of vps) {
         overflow,
         badAlt,
         h1s,
-        imgCount: imgs.length,
+        imgCount: imgsAll.length,
+        decorative,
         brokenImgs,
         hrefs: links,
         h2,
@@ -140,7 +144,7 @@ for (const r of report) {
   if (r.h1s.length !== 1) flags.push(`H1-COUNT ${r.h1s.length}`);
   if (r.hasEmptyHash) flags.push('EMPTY-HASH');
   console.log(
-    `${r.viewport.padEnd(8)} ${r.route.padEnd(18)} h=${String(r.height).padEnd(6)} words=${String(r.words).padEnd(4)} ${flags.length ? '⚠ ' + flags.join(' | ') : '✓'}`,
+    `${r.viewport.padEnd(8)} ${r.route.padEnd(18)} h=${String(r.height).padEnd(6)} words=${String(r.words).padEnd(4)} imgs=${String(r.imgCount).padEnd(3)}(decor ${String(r.decorative).padEnd(2)}) ${flags.length ? '⚠ ' + flags.join(' | ') : '✓'}`,
   );
 }
 if (process.env.QA_VERBOSE) console.log(JSON.stringify(report, null, 2));

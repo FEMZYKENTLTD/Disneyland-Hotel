@@ -6,7 +6,7 @@
   "description": "An independent, front-end-only guest planning site for Disneyland Hotel, Anaheim — a proposal by KERIFEM DIGITAL VENTURES.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && npm run postbuild",
+    "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",

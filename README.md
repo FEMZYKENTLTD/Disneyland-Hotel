@@ -172,18 +172,22 @@ The audit additionally asserts: every external link is on an allowlist (`google.
 
 ```
 route          h1  imgs  alt=  lazy  ctrl  navs  kb
-/              1   11    2     8     ok    5     ok
-/rooms         1   11    2     8     ok    6     ok
-/dining        1   4     0     3     ok    6     ok
-/recreation    1   5     0     4     ok    6     ok
-/plan          1   1     0     0     ok    6     ok
-/getting-here  1   1     0     0     ok    6     ok
-/gallery       1   29    15    14    ok    6     ok
-/faq           1   1     0     0     ok    6     ok
-/notes         1   1     0     0     ok    6     ok
+/              1   17    8     9     ok    5     ok
+/rooms         1   18    9     9     ok    6     ok
+/dining        1   8     4     4     ok    6     ok
+/recreation    1   10    5     5     ok    6     ok
+/plan          1   2     1     1     ok    6     ok
+/getting-here  1   2     1     1     ok    6     ok
+/gallery       1   30    15    15    ok    6     ok
+/faq           1   2     1     1     ok    6     ok
+/notes         1   2     1     1     ok    6     ok
 
   All accessibility checks passed.
 ```
+
+The `alt=` column counts images carrying `alt=""` — these are the `aria-hidden`
+blur placeholders behind each photograph, which is the correct treatment for a
+purely decorative image. Every content image has descriptive alt text.
 
 Checks: exactly one `<h1>` per page, no skipped heading levels, `main`/`header`/`footer` landmarks, every `<nav>` named, every interactive element has an accessible name, no positive `tabindex`, `lang="en"`, skip link present, and no image lacking an `alt` attribute (decorative images carry `alt=""`).
 
@@ -192,9 +196,21 @@ Checks: exactly one `<h1>` per page, no skipped heading levels, `main`/`header`/
 20 route × viewport combinations (1440×900 and 390×844 @2× DPR) captured with `scripts/qa.mjs`:
 
 ```
-desktop  9 routes  ✓ no horizontal overflow, no broken images, no console errors
-mobile   9 routes  ✓ same
+desktop  /               h=8512  words=1210  imgs=17 (decor 8)  ✓
+desktop  /rooms          h=4895  words=816   imgs=18 (decor 9)  ✓
+desktop  /dining         h=4251  words=532   imgs=8  (decor 4)  ✓
+desktop  /recreation     h=3570  words=467   imgs=10 (decor 5)  ✓
+desktop  /plan           h=2708  words=394   imgs=2  (decor 1)  ✓
+desktop  /getting-here   h=3330  words=493   imgs=2  (decor 1)  ✓
+desktop  /gallery        h=3052  words=428   imgs=30 (decor 15) ✓
+desktop  /faq            h=2762  words=926   imgs=2  (decor 1)  ✓
+desktop  /notes          h=4114  words=803   imgs=2  (decor 1)  ✓
+desktop  /404            h=1324  words=237   imgs=1  (decor 1)  ✓
+mobile   (same ten routes)                                        ✓
 ```
+
+Each row asserts: zero horizontal overflow, zero broken images, zero console
+errors, zero failed requests, exactly one `<h1>`, and no empty `href`.
 
 ### Payload
 
@@ -263,12 +279,32 @@ The build is a fully static `dist/` of ~7 MB (4.75 MB of which is the photo libr
 
 ### GitHub Pages (primary)
 
+Already wired in `.github/workflows/deploy-pages.yml`. The only manual step is
+switching the source on once:
+
+> **Repository → Settings → Pages → Build and deployment → Source: GitHub Actions**
+
+From then on every push to `main` builds, type-checks, lints and publishes.
+
+To build a Pages bundle locally:
+
 ```bash
-npm run build:gh          # sets VITE_BASE=/Disneyland-Hotel/
-# publish dist/ to the gh-pages branch
+npm run build:gh          # VITE_BASE=/Disneyland-Hotel/
 ```
 
-`postbuild.mjs` copies `index.html` to `404.html` (so deep links boot the router on Pages, which has no SPA rewrite) and writes `.nojekyll` (so nothing prefixed with `_` is stripped).
+`postbuild.mjs` copies `index.html` to `404.html` — so a deep link such as
+`/Disneyland-Hotel/rooms` boots the router on Pages, which has no SPA rewrite
+rule — and writes `.nojekyll` so nothing prefixed with `_` is stripped.
+
+This sub-path build was verified end-to-end against a server that mimics GitHub
+Pages' 404 behaviour:
+
+```
+200  /Disneyland-Hotel/          → "Wake up inside the story."   0 broken images
+404  /Disneyland-Hotel/rooms     → "Six ways to sleep above…"    0 broken images
+404  /Disneyland-Hotel/plan      → "Four questions. One page…"   0 broken images
+404  /Disneyland-Hotel/notes     → "Every claim, accounted for." 0 broken images
+```
 
 ### Netlify (secondary)
 
@@ -318,7 +354,12 @@ Serve `dist/` as static files. Route unknown paths to `index.html` (SPA fallback
 - [x] README with setup, architecture, QC results, provenance and limitations
 - [x] Independent-business disclaimer on every page footer and in `/notes`
 - [ ] Custom domain — **not purchased**, per the brief
-- [ ] Live deployment URL — **pending**, see the delivery note
+- [x] GitHub Actions CI + Pages deploy workflows committed
+- [ ] Live deployment URL — blocked: the token in this environment can push to the
+      existing repo but cannot create repositories or enable Pages via the API
+      (both return `403 Resource not accessible by integration`). Enable
+      **Settings → Pages → Source: GitHub Actions** on the repo and the
+      next push to `main` publishes automatically.
 
 ---
 
